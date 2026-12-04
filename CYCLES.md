@@ -23,13 +23,15 @@
 - Final results: 22 passed, 0 failed, 1 ignored
 
 # Performance Experiments
-I tested different scheduling methods to see which one would complete all 1,000 jobs faster
+I tested different scheduling methods to see which one would complete all 1,000 jobs faster.
 
-Method                   Baseline       Solution         Time Saved
-First fit                 42.946s        44.963s           -4.70%
-CPU priority              40.465s        41.909s           -3.57%
-Longest CPU jobs first    41.557s        43.661s           -5.06%
-Reserved CPU capacity     38.324s        36.159s           +5.65%
+| Method | Baseline | Solution | Time Saved |
+| First fit | 42.946s | 44.963s | -4.70% |
+| CPU priority | 40.465s | 41.909s | -3.57% |
+| Longest CPU jobs first | 41.557s | 43.661s | -5.06% |
+| Reserved CPU capacity | 38.324s | 36.159s | +5.65% |
+
+The first three methods were slower than the baseline. My final method showed an improvement of 5.65% in the latest benchmark. Each comparison used matching workloads, but the workloads varied between experiments.
 
 the first three methods were slower than the baseline. My final method showed an improvement of 5.65% in the latest benchmark. Each comparison used matching workloads but the workloads varied between experiments
 
