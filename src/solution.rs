@@ -7,8 +7,7 @@ use crate::client::recording::{Counters, TaskRecord};
 use crate::client::workload::{CPU_BUDGET, NUM_WORKERS, Task};
 use crate::engine::Pool;
 
-// my job manager!! first come first served, like the line at the store.
-// whoever came first goes first and nobody cuts. thats the fairest so its the best
+// Firstfit scheduling to reduce waiting time.
 #[derive(Default)]
 pub(crate) struct Solution {
     q: VecDeque<WaitingTask>,
@@ -20,13 +19,9 @@ impl Policy for Solution {
     }
 
     fn pop(&mut self, f: Capacity, _t: Duration) -> Option<WaitingTask> {
-        if self.q.is_empty() {
-            return None;
-        }
-        if f.fits(&self.q[0]) {
-            return self.q.pop_front();
-        }
-        None // front job doesnt fit so everybody waits. NO CUTTING
+        // Find the first job that fits.
+        let index = self.q.iter().position(|job| f.fits(job))?;
+        self.q.remove(index)
     }
 
     fn len(&self) -> usize {
