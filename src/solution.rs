@@ -63,12 +63,10 @@ impl Solution {
             budget: CPU_BUDGET - c.cpu_reserved,
         }
     }
-    // e = nothing waiting, z = producer is done.
-    // ALSO stop when every job that came in is finished. jobs come nonstop so that
-    // means we are done. this way it never gets stuck at the end!!
-    pub(crate) fn should_stop(c: &Counters, e: bool, z: bool) -> bool {
-        let d = c.completed > 0 && c.completed == c.arrived;
-        e && (z || d)
+
+    // Only stop when the producer is done and no jobs are waiting.
+    pub(crate) fn should_stop(_c: &Counters, e: bool, z: bool) -> bool {
+        e && z
     }
 
     // Release the lock so multiple workers can run jobs.
