@@ -309,3 +309,114 @@ fn compare_solution_with_baseline() {
         100.0 * (baseline - candidate) / baseline
     );
 }
+
+#[test]
+fn smaller_job_can_run_first() {
+    let mut policy = Solution::default();
+
+    policy.push(WaitingTask {
+        task: Task {
+            id: 1,
+            kind: TaskKind::Cpu,
+            duration_ms: 20,
+            cpu_cost: 35,
+        },
+        arrived_at: Duration::ZERO,
+    });
+
+    policy.push(WaitingTask {
+        task: Task {
+            id: 2,
+            kind: TaskKind::Io,
+            duration_ms: 20,
+            cpu_cost: 10,
+        },
+        arrived_at: Duration::ZERO,
+    });
+
+    let job = policy
+        .pop(
+            Capacity {
+                slots: 1,
+                budget: 10,
+            },
+            Duration::ZERO,
+        )
+        .unwrap();
+
+    assert_eq!(job.task.id, 2);
+    assert_eq!(policy.len(), 1);
+}
+
+#[test]
+fn manager_waits_for_more_jobs() {
+    let result = run_tasks(tasks(3, 10), Duration::from_millis(200));
+
+    assert_eq!(result.counters.completed, 3);
+    assert_eq!(result.counters.cpu_reserved, 0);
+}
+
+#[test]
+fn workers_can_run_together() {
+    let mut jobs = tasks(8, 10);
+
+    for job in &mut jobs {
+        job.duration_ms = 100;
+    }
+
+    let result = run_tasks(jobs, Duration::ZERO);
+
+    let overlap = result.tasks.iter().any(|a| {
+        result
+            .tasks
+            .iter()
+            .any(|b| a.worker_id != b.worker_id && a.start < b.finish && b.start < a.finish)
+    });
+
+    assert_eq!(result.counters.completed, 8);
+    assert!(overlap);
+}
+
+#[test]
+fn budget_reserved_once() {
+    let mut c = Counters::default();
+    let jobs = tasks(1, 35);
+    let job = jobs.front().unwrap();
+
+    Solution::on_dispatch(&mut c, job);
+
+    assert_eq!(c.cpu_reserved, 35);
+    assert_eq!(c.workers_reserved, 1);
+
+    Solution::on_start(&mut c, job);
+
+    assert_eq!(c.cpu_reserved, 35);
+}
+
+#[test]
+fn mixed_jobs_finish_correctly() {
+    let mut jobs = tasks(50, 10);
+
+    for job in &mut jobs {
+        if job.id % 3 == 0 {
+            job.kind = TaskKind::Cpu;
+            job.cpu_cost = 35;
+        }
+    }
+
+    let result = run_tasks(jobs, Duration::ZERO);
+
+    assert_eq!(result.counters.completed, 50);
+    assert_eq!(result.tasks.len(), 50);
+    assert!(result.counters.peak_cpu <= 100);
+    assert!(result.counters.peak_workers <= 8);
+    assert_eq!(result.counters.cpu_reserved, 0);
+    assert_eq!(result.counters.workers_reserved, 0);
+
+    let mut ids: Vec<_> = result.tasks.iter().map(|job| job.id).collect();
+
+    ids.sort_unstable();
+    ids.dedup();
+
+    assert_eq!(ids.len(), 50);
+}
