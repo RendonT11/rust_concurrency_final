@@ -26,6 +26,7 @@
 I tested different scheduling methods to see which one would complete all 1,000 jobs faster.
 
 | Method | Baseline | Solution | Time Saved |
+| --- | --- | --- | --- |
 | First fit | 42.946s | 44.963s | -4.70% |
 | CPU priority | 40.465s | 41.909s | -3.57% |
 | Longest CPU jobs first | 41.557s | 43.661s | -5.06% |
