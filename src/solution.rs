@@ -19,7 +19,32 @@ impl Policy for Solution {
     }
 
     fn pop(&mut self, f: Capacity, _t: Duration) -> Option<WaitingTask> {
-        // Find the first job that fits.
+        // No workers available.
+        if f.slots == 0 {
+            return None;
+        }
+
+        // Find the longest CPU job waiting.
+        let cpu = self
+            .q
+            .iter()
+            .enumerate()
+            .filter(|(_, job)| job.task.cpu_cost == 35)
+            .max_by_key(|(_, job)| job.task.duration_ms)
+            .map(|(i, _)| i);
+
+        if let Some(i) = cpu {
+            if f.fits(&self.q[i]) {
+                return self.q.remove(i);
+            }
+
+            // Leave room for another CPU job.
+            if f.budget < 35 && f.budget > 30 {
+                return None;
+            }
+        }
+
+        // Find another job that fits.
         let index = self.q.iter().position(|job| f.fits(job))?;
         self.q.remove(index)
     }
