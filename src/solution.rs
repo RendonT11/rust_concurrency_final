@@ -72,15 +72,23 @@ impl Solution {
         e && (z || d)
     }
 
-    // every worker grabs the next job and runs it. while let is shorter than a loop
-    // and the lock is only held for like a nanosecond while it grabs the job
+    // Release the lock so multiple workers can run jobs.
     pub(crate) fn run_worker(
         w: usize,
         rx: Arc<Mutex<mpsc::Receiver<WaitingTask>>>,
         p: Arc<Pool>,
     ) -> Vec<TaskRecord> {
         let mut v = Vec::new();
-        while let Ok(x) = rx.lock().unwrap().recv() {
+        loop {
+            let received = {
+                let receiver = rx.lock().unwrap();
+                receiver.recv()
+            };
+
+            let x = match received {
+                Ok(job) => job,
+                Err(_) => break,
+            };
             let t = x.task;
             let a = p.start_task(w, &t);
             t.run();
