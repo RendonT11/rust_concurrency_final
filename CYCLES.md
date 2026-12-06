@@ -77,9 +77,9 @@ Implementation: I added five of my own tests without changing the original clien
 | After fixing bugs | 17 | 0 | 1 |
 | Final solution | 22 | 0 | 1 |
 
-# Step 3: Discourse
+# Step 3: Discourse (Joel)
 
-I compared my solution with my classmate's solution. We both fixed the same three problems involving worker locking, budget reservation, and early shutdown. However, we had different approaches when it came to improving the scheduling. My approach was to prioritize longer CPU jobs and reserve budget space for bigger jobs. My classmate's approach was to switch between combinations of 2 CPU and 3 IO jobs or 1 CPU and 6 IO jobs depending on the workload.
+I compared my solution with Joels solution. We both fixed the same three problems involving worker locking, budget reservation, and early shutdown. However, we had different approaches when it came to improving the scheduling. My approach was to prioritize longer CPU jobs and reserve budget space for bigger jobs. My classmate's approach was to switch between combinations of 2 CPU and 3 IO jobs or 1 CPU and 6 IO jobs depending on the workload.
 
 | Solution | Reported Improvement |
 | --- | --- |
