@@ -44,7 +44,7 @@ Implementation: I changed the pop function again to prioritize longer CPU jobs a
 
 | Method | Baseline | Solution | Time Saved |
 | --- | --- | --- | --- |
-| First-fit | 42.946s | 44.963s | -4.70% |
+| First fit | 42.946s | 44.963s | -4.70% |
 | CPU priority | 40.465s | 41.909s | -3.57% |
 | Longest CPU jobs first | 41.557s | 43.661s | -5.06% |
 | Reserved CPU capacity | 38.324s | 36.159s | +5.65% |
@@ -77,16 +77,25 @@ Implementation: I added five of my own tests without changing the original clien
 | After fixing bugs | 17 | 0 | 1 |
 | Final solution | 22 | 0 | 1 |
 
-# Step 3: Discourse (Joel)
+# Step 3: Discourse
 
-I compared my solution with Joels solution. We both fixed the same three problems involving worker locking, budget reservation, and early shutdown. However, we had different approaches when it came to improving the scheduling. My approach was to prioritize longer CPU jobs and reserve budget space for bigger jobs. My classmate's approach was to switch between combinations of 2 CPU and 3 IO jobs or 1 CPU and 6 IO jobs depending on the workload.
+## Joel:
 
-| Solution | Reported Improvement |
-| --- | --- |
-| My solution | 5.65% in my final benchmark |
-| Classmate's solution | Around 9% across five benchmarks |
+I compared my solution with Joels solution. We both fixed the same three problems involving worker locking, budget reservation, and early shutdown. However, we had different approaches to improving performance. I prioritized longer CPU jobs and reserved budget space for bigger jobs, while Joel switched between combinations of 2 CPU and 3 IO jobs or 1 CPU and 6 IO jobs depending on the workload. His solution averaged around a 9% improvement across five benchmarks.
 
-Comparing our solutions helped me understand that there are different ways to solve the same problem. His approach showed me how balancing CPU and IO jobs based on the workload could potentially improve performance even more. Since we did not compare our solutions on the exact same workloads, the percentages are not a direct comparison.
+## Bruno:
+
+I also compared my solution with Brunos solution. His approach was to combine longest first, FIFO, and cheapest first scheduling. Similar to my experience, some of his earlier scheduling methods were slower than Baseline. His final method averaged a 3.13% improvement across four benchmark runs. I found his approach interesting because he combined different scheduling methods instead of relying on just one.
+
+## Comparison Results
+
+| Solution | Scheduling Method | Improvement |
+| --- | --- | --- |
+| My solution | Reserved CPU capacity | 5.65% |
+| Joel | Switching CPU and IO combinations | Around 9% average |
+| Bruno | Longest first, FIFO, and cheapest first | 3.13% average |
+
+After comparing our solutions, I learned that there are multiple ways to improve scheduling and manage the available budget. We all had the same goal but approached the problem differently. Since we used different randomized workloads, our results cannot be directly compared to determine which solution is better.
 
 # Step 4: Reflections
 
